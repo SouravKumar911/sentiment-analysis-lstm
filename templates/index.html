@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Movie Sentiment Analyzer</title>
+
+<link rel="stylesheet" href="/static/style.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎬 Movie Review Sentiment Analyzer</h1>
+
+<p class="subtitle">
+AI Powered Sentiment Analysis using LSTM
+</p>
+
+<textarea
+id="review"
+placeholder="Write your movie review here..."
+oninput="updateCounter()"
+></textarea>
+
+<div id="counter">
+0 Characters
+</div>
+
+<div class="examples">
+
+<button onclick="positiveExample()">
+Positive Example
+</button>
+
+<button onclick="negativeExample()">
+Negative Example
+</button>
+
+</div>
+
+<button class="analyze-btn"
+onclick="analyzeReview()">
+
+Analyze Sentiment
+
+</button>
+
+<div id="loading">
+
+⏳ Analyzing...
+
+</div>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+
+function updateCounter(){
+
+    const text =
+    document.getElementById(
+        "review"
+    ).value
+
+    document.getElementById(
+        "counter"
+    ).innerText =
+    text.length + " Characters"
+}
+
+function positiveExample(){
+
+document.getElementById(
+"review"
+).value =
+
+"This movie was absolutely amazing. The acting, story and direction were fantastic."
+
+updateCounter()
+}
+
+function negativeExample(){
+
+document.getElementById(
+"review"
+).value =
+
+"Worst movie ever. Waste of time and money. Terrible acting."
+
+updateCounter()
+}
+
+async function analyzeReview(){
+
+    const review =
+    document.getElementById(
+        "review"
+    ).value
+
+    if(review.trim() === ""){
+
+        alert(
+        "Please enter a review"
+        )
+
+        return
+    }
+
+    document.getElementById(
+        "loading"
+    ).style.display = "block"
+
+    document.getElementById(
+        "result"
+    ).innerHTML = ""
+
+    const response =
+    await fetch(
+        "/predict",
+        {
+            method:"POST",
+
+            headers:{
+                "Content-Type":
+                "application/json"
+            },
+
+            body:JSON.stringify({
+                text:review
+            })
+        }
+    )
+
+    const data =
+    await response.json()
+
+    document.getElementById(
+        "loading"
+    ).style.display = "none"
+
+    const color =
+
+    data.sentiment.includes(
+    "Positive"
+    )
+
+    ? "#28a745"
+
+    : "#dc3545"
+
+    document.getElementById(
+        "result"
+    ).innerHTML =
+
+    `
+    <h2 style="color:${color}">
+    ${data.sentiment}
+    </h2>
+
+    <div class="progress">
+
+    <div
+    class="progress-bar"
+
+    style="
+    width:${data.confidence}%;
+    background:${color};
+    ">
+
+    ${data.confidence}%
+
+    </div>
+
+    </div>
+    `
+}
+
+</script>
+
+</body>
+
+</html>
